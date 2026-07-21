@@ -1,0 +1,14 @@
+'use strict';
+const menu=document.querySelector('#menu'),toggle=document.querySelector('#menuToggle');
+toggle.addEventListener('click',()=>{menu.classList.toggle('abierto');toggle.textContent=menu.classList.contains('abierto')?'✕':'☰'});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('abierto')));
+const filtros=document.querySelectorAll('.filtro'),productos=document.querySelectorAll('.producto');
+filtros.forEach(b=>b.addEventListener('click',()=>{filtros.forEach(x=>x.classList.remove('activo'));b.classList.add('activo');productos.forEach(p=>p.classList.toggle('oculto',b.dataset.filtro!=='todos'&&p.dataset.categoria!==b.dataset.filtro))}));
+document.querySelectorAll('.consultar').forEach(b=>b.addEventListener('click',()=>window.open(`https://wa.me/56927550322?text=${encodeURIComponent('Hola Óptica JyC, quiero consultar por el modelo '+b.dataset.modelo)}`,'_blank')));
+const form=document.querySelector('#formContacto'),estado=document.querySelector('#estado');
+function error(c,m){c.classList.add('invalido');c.parentElement.querySelector('.error').textContent=m}function limpiar(c){c.classList.remove('invalido');c.parentElement.querySelector('.error').textContent=''}
+function validar(c){limpiar(c);const v=c.value.trim();if(c.required&&!v){error(c,'Campo obligatorio.');return false}if(c.id==='nombre'&&v.length<3){error(c,'Ingrese al menos 3 caracteres.');return false}if(c.id==='correo'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){error(c,'Correo no válido.');return false}if(c.id==='telefono'&&!/^(\+?56)?\s?9\s?\d{4}\s?\d{4}$/.test(v)){error(c,'Use un número chileno válido.');return false}if(c.id==='mensaje'&&v.length<10){error(c,'Escriba al menos 10 caracteres.');return false}return true}
+form.querySelectorAll('input:not([type=checkbox]),select,textarea').forEach(c=>c.addEventListener('blur',()=>validar(c)));
+form.addEventListener('submit',e=>{e.preventDefault();const ok=[...form.querySelectorAll('input:not([type=checkbox]),select,textarea')].map(validar).every(Boolean);if(!document.querySelector('#acepta').checked){estado.textContent='Debe autorizar el uso de sus datos.';estado.className='estado';return}if(!ok){estado.textContent='Revise los campos marcados.';estado.className='estado';return}localStorage.setItem('consultaOpticaJyC',JSON.stringify(Object.fromEntries(new FormData(form))));estado.textContent='Consulta validada correctamente.';estado.className='estado exito';form.reset()});
+const volver=document.querySelector('#volver');window.addEventListener('scroll',()=>volver.classList.toggle('visible',scrollY>500));volver.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));document.querySelector('#anio').textContent=new Date().getFullYear();
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll('.revelar').forEach(e=>obs.observe(e));
